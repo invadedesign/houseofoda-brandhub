@@ -159,7 +159,7 @@ img { display: block; }
 .kv-nom { font-size: 16px; color: var(--ink2); }
 .kv-pie .cambia { display: flex; align-items: center; gap: 10px; transition: opacity .25s, filter .25s; }
 .kv-pie .cambia.fuera { opacity: 0; filter: blur(6px); }
-.kv-pie .der { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.kv-pie > .der { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
 
 /* ---------- 4 · color ---------- */
 .bandas { flex: 1; min-height: 0; display: flex; border-radius: 6px; overflow: hidden; }
@@ -401,7 +401,7 @@ img { display: block; }
 .carta img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
 .carta.arrastra { transition: none; cursor: grabbing; }
 .mazo-pie { display: flex; align-items: center; gap: 12px; padding-top: 14px; flex: none; }
-.mazo-pie .der { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.mazo-pie > .der { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
 
 /* 18 · marquesina */
 #p18 { justify-content: center; padding-left: 0; padding-right: 0; }
@@ -1154,6 +1154,7 @@ body.portada .bar .logo { opacity: 0; transform: translateY(-10px); pointer-even
 @media (max-width: 760px) { #p28 .ma-in .tx { grid-template-columns: 1fr; } }
 /* Flecha única: el triángulo del menú de Brand marks */
 .tri { display: inline-block; width: 6.93px; height: 6px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); opacity: .7; vertical-align: middle; flex: none; }
+.pill button:has(> .tri) { display: grid; place-items: center; }   /* flechas centradas en su botón: siempre a la misma altura */
 .tri.der { rotate: 90deg; } .tri.izq { rotate: -90deg; } .tri.abajo { rotate: 180deg; }
 .pags .fl span { display: inline-flex; }
 /* Índice: el capítulo también es enlace */
@@ -1568,11 +1569,29 @@ body:has(#p19.on .bajar.on) .aviso { bottom: 84px; }   /* el aviso no tapa la ba
 @keyframes vnEntra { from { opacity: 0; transform: scale(.86); } }
 @media (max-width: 760px) { #p9 .gig { min-height: 440px; } }
 
-/* celular: el menú de capítulos se desliza completo y la portada llega hasta arriba */
+/* celular y tablet vertical: menú hamburguesa; en celular el contenido sube a donde estaba la barra */
+.m-hm, .hm { display: none; }
+@media (max-width: 960px) {
+  .bar #menu { display: none; }
+  .m-hm { position: relative; display: block; flex: none; width: 40px; height: 40px; border-radius: 999px; background: var(--vidrio); backdrop-filter: blur(6px) saturate(1.5); -webkit-backdrop-filter: blur(6px) saturate(1.5); }
+  .m-hm i { position: absolute; left: 12px; right: 12px; top: 50%; height: 1.5px; margin-top: -.75px; background: currentColor; transform: translateY(-3.5px); transition: transform .35s var(--ease); }
+  .m-hm i + i { transform: translateY(3.5px); }
+  .hm-on .m-hm i { transform: rotate(45deg); } .hm-on .m-hm i + i { transform: rotate(-45deg); }
+  .hm { position: fixed; inset: 0; z-index: 49; display: block; overflow-y: auto; overscroll-behavior: contain; padding: 84px var(--orilla) 32px; background: var(--bg); color: var(--ink); visibility: hidden; opacity: 0; transform: translateY(-10px); transition: opacity .25s, transform .4s var(--ease), visibility 0s .4s; }
+  .hm-on .hm { visibility: visible; opacity: 1; transform: none; transition: opacity .25s, transform .4s var(--ease); }
+  .hm-c { border-top: 1px solid var(--linea); padding: 5px 0; } .hm-c:last-child { border-bottom: 1px solid var(--linea); }
+  .hm-t { display: flex; align-items: baseline; width: 100%; min-height: 44px; padding: 8px 0; font-size: 26px; font-weight: 600; letter-spacing: -.04em; line-height: 1.08; }
+  .hm-t i { flex: none; width: 34px; font-style: normal; font-weight: 400; font-size: 12px; letter-spacing: 0; color: var(--ink3); font-variant-numeric: tabular-nums; }
+  .hm-s { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 0 0 4px 34px; margin-top: -4px; }
+  .hm-s button { min-height: 36px; font-size: 15px; color: var(--ink3); }
+  .hm button.on { color: var(--ink); } .hm-s button.on { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  body.hm-on .bar, body.hm-on .bar .logo { color: var(--ink) !important; }
+  body.hm-on .bar .logo { opacity: 1; transform: none; pointer-events: auto; }
+  body.hm-on .sb-pie { visibility: hidden; }
+}
 @media (max-width: 760px) {
-  .bar #menu { left: var(--orilla); right: var(--orilla); }
-  .bar #menu button { flex: none; }
-  #p28 .portada { margin-top: -124px; }
+  .prop.prop { padding-top: 84px; }
+  #p28 .portada { margin-top: -84px; }
 }
 
 /* Appearance en celular: las tres verticales en una fila y cada horizontal a todo el ancho, sin recortes */
@@ -2718,7 +2737,18 @@ $('#esc-vista').hidden = true;   /* sin Tester */
   desp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; irPag(+b.dataset.c, +b.dataset.p); desp.classList.remove('on'); });
   menu.addEventListener('click', () => desp.classList.remove('on'));
   pie.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.d) mover(+b.dataset.d); else irPag(mC, +b.dataset.p); });
-  const _irPag = irPag; irPag = (c, p = 0) => { _irPag(c, p); pintar(); };
+  /* celular y tablet vertical: menú hamburguesa con capítulos y páginas */
+  $('.m-der').insertAdjacentHTML('beforeend', '<button class="m-hm" aria-expanded="false" aria-controls="hm" aria-label="Open menu"><i></i><i></i></button>');
+  document.body.insertAdjacentHTML('beforeend', `<nav class="hm" id="hm" aria-label="Chapters" inert>${MAN.map((c, i) => i ? `<div class="hm-c"><button class="hm-t" data-c="${i}" data-p="0"><i>${c.n}</i>${c.t}</button>${c.pags.length > 1 ? `<div class="hm-s">${c.pags.map(([t], k) => `<button data-c="${i}" data-p="${k}">${t}</button>`).join('')}</div>` : ''}</div>` : '').join('')}</nav>`);
+  const hb = $('.m-hm'), hm = $('#hm'), angosto = matchMedia('(max-width: 960px)');
+  const hamb = on => { if (on === document.body.classList.contains('hm-on')) return; document.body.classList.toggle('hm-on', on); hm.inert = !on; hb.setAttribute('aria-expanded', on); hb.setAttribute('aria-label', on ? 'Close menu' : 'Open menu');
+    if (on) { hm.scrollTop = 0; $$('button', hm).forEach(b => { const aqui = +b.dataset.c === mC && (b.classList.contains('hm-t') || +b.dataset.p === mP); b.classList.toggle('on', aqui); aqui ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); } };
+  hb.addEventListener('click', () => hamb(!document.body.classList.contains('hm-on')));
+  hm.addEventListener('click', e => { const b = e.target.closest('button'); if (b) irPag(+b.dataset.c, +b.dataset.p); });
+  $$('.m-busca, .bar .logo').forEach(b => b.addEventListener('click', () => hamb(false)));
+  addEventListener('keydown', e => { if (!document.body.classList.contains('hm-on')) return; if (e.key === 'Escape') { hamb(false); hb.focus(); } if (/^(Escape|Arrow)/.test(e.key)) e.stopImmediatePropagation(); }, true);
+  angosto.addEventListener('change', () => hamb(false));
+  const _irPag = irPag; irPag = (c, p = 0) => { hamb(false); _irPag(c, p); pintar(); };
   movil.addEventListener('change', pintar);
   pintar();
 }
